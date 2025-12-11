@@ -1,0 +1,61 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-quota-and-limitrange
+spec:
+  validationFailureAction: enforce
+  background: true
+  rules:
+    - name: require-quota
+      match:
+        any:
+          - resources:
+              kinds: ["Namespace"]
+      generate:
+        kind: ResourceQuota
+        name: tenant-default-quota
+        namespace: "{{request.object.metadata.name}}"
+        synchronize: true
+        data:
+          apiVersion: v1
+          kind: ResourceQuota
+          metadata:
+            name: tenant-default-quota
+          spec:
+            hard:
+              requests.cpu: "1"
+              requests.memory: 1Gi
+              limits.cpu: "2"
+              limits.memory: 2Gi
+              pods: "20"
+    - name: require-limitrange
+      match:
+        any:
+          - resources:
+              kinds: ["Namespace"]
+      generate:
+        kind: LimitRange
+        name: tenant-default-limits
+        namespace: "{{request.object.metadata.name}}"
+        synchronize: true
+        data:
+          apiVersion: v1
+          kind: LimitRange
+          metadata:
+            name: tenant-default-limits
+          spec:
+            limits:
+              - type: Container
+                default:
+                  cpu: "500m"
+                  memory: 512Mi
+                defaultRequest:
+                  cpu: "250m"
+                  memory: 256Mi
+                max:
+                  cpu: "1"
+                  memory: 1Gi
+                min:
+                  cpu: "50m"
+                  memory: 64Mi
+

@@ -1,0 +1,38 @@
+apiVersion: projectcalico.org/v3
+kind: GlobalNetworkPolicy
+metadata:
+  name: tenant-default-global
+spec:
+  order: 1000
+  selector: all()
+  types:
+    - Ingress
+    - Egress
+  ingress:
+    - action: Allow
+      protocol: TCP
+      destination:
+        services:
+          name: kube-dns
+          namespace: kube-system
+    - action: Allow
+      source:
+        selector: projectcalico.org/namespace == "kube-system"
+    - action: Allow
+      source:
+        selector: projectcalico.org/namespace == "calico-system"
+  egress:
+    - action: Allow
+      protocol: UDP
+      destination:
+        selector: projectcalico.org/namespace == "kube-system"
+        ports: [53]
+    - action: Allow
+      protocol: TCP
+      destination:
+        selector: projectcalico.org/namespace == "kube-system"
+        ports: [53]
+    - action: Allow
+      destination:
+        selector: projectcalico.org/namespace == "calico-system"
+

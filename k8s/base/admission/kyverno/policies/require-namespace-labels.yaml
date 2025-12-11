@@ -1,0 +1,21 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-namespace-labels
+spec:
+  validationFailureAction: enforce
+  background: true
+  rules:
+    - name: check-tenant-labels
+      match:
+        any:
+          - resources:
+              kinds: ["Namespace"]
+      validate:
+        message: "Namespaces must define labels: tenant and environment."
+        pattern:
+          metadata:
+            labels:
+              tenant: "?*"
+              environment: "?*"
+
